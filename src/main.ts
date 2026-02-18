@@ -1,8 +1,22 @@
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+
 import { AppModule } from './app.module';
+import { envs } from './config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+
+  const logger = app.select(AppModule).get(Logger);
+
+  app.setGlobalPrefix('api');
+
+  await app.listen(envs.port);
+
+  logger.log(`Application is running on: http://localhost:${envs.port}`);
 }
-bootstrap();
+bootstrap().catch((err: Error) => {
+  const logger = new Logger('Bootstrap');
+  logger.error(`Failed to start the application: ${err.message}`, err.stack);
+  process.exit(1);
+});

@@ -1,4 +1,10 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 
-@Module({})
+import { ProductsModule } from '@products/products.module';
+
+@Module({
+  providers: [Logger],
+  exports: [Logger],
+  imports: [ProductsModule],
+})
 export class AppModule {}
