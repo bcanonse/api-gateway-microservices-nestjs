@@ -2,16 +2,27 @@ import {
   Controller,
   Delete,
   Get,
+  Inject,
   Logger,
   Param,
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
+
+import { ClientProxy } from '@nestjs/microservices';
+
+import { PRODUCTS_SERVICE } from '@config/services';
+import { PaginationDto } from 'src/common/dto';
 
 @Controller('products')
 export class ProductsController {
-  constructor(private readonly _logger: Logger) {}
+  constructor(
+    private readonly _logger: Logger,
+    @Inject(PRODUCTS_SERVICE)
+    private readonly _productClient: ClientProxy,
+  ) {}
 
   @Post()
   createProduct() {
@@ -20,9 +31,9 @@ export class ProductsController {
   }
 
   @Get()
-  findAllProducts() {
+  findAllProducts(@Query() paginationDto: PaginationDto) {
     this._logger.log('Retrieving all products', ProductsController.name);
-    return { message: 'List of all products' };
+    return this._productClient.send('findAllProducts', paginationDto);
   }
 
   @Get(':id')
