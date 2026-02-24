@@ -6,12 +6,15 @@ import {
   Logger,
   Param,
   ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
 } from '@nestjs/common';
 
-import { ClientProxy } from '@nestjs/microservices';
+import { ClientProxy, RpcException } from '@nestjs/microservices';
+
+import { catchError } from 'rxjs';
 
 import { PRODUCTS_SERVICE } from '@config/services';
 import { PaginationDto } from 'src/common/dto';
@@ -37,13 +40,17 @@ export class ProductsController {
   }
 
   @Get(':id')
-  findProductById(@Param('id', ParseIntPipe) id: number) {
+  findProductById(@Param('id', ParseUUIDPipe) id: string) {
     this._logger.log('Retrieving a product by ID', ProductsController.name);
-    return { message: `Product details ${id}` };
+    return this._productClient.send('findOneProduct', id).pipe(
+      catchError((error: object) => {
+        throw new RpcException(error);
+      }),
+    );
   }
 
   @Patch(':id')
-  updateProduct(@Param('id', ParseIntPipe) id: number) {
+  updateProduct(@Param('id', ParseUUIDPipe) id: string) {
     this._logger.log('Updating a product by ID', ProductsController.name);
     return { message: `Product updated successfully ${id}` };
   }
