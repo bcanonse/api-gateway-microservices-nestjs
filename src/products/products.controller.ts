@@ -1,23 +1,23 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
   Inject,
   Logger,
   Param,
-  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Post,
   Query,
 } from '@nestjs/common';
-
 import { ClientProxy, RpcException } from '@nestjs/microservices';
 
 import { catchError } from 'rxjs';
 
+import { PaginationDto } from '@common/dto';
 import { PRODUCTS_SERVICE } from '@config/services';
-import { PaginationDto } from 'src/common/dto';
+import { CreateProductDto, UpdateProductDto } from '@products/dto';
 
 @Controller('products')
 export class ProductsController {
@@ -28,9 +28,13 @@ export class ProductsController {
   ) {}
 
   @Post()
-  createProduct() {
+  createProduct(@Body() createProductDto: CreateProductDto) {
     this._logger.log('Creating a new product', ProductsController.name);
-    return { message: 'Product created successfully' };
+    return this._productClient.send('createProduct', createProductDto).pipe(
+      catchError((error: object) => {
+        throw new RpcException(error);
+      }),
+    );
   }
 
   @Get()
@@ -50,14 +54,27 @@ export class ProductsController {
   }
 
   @Patch(':id')
-  updateProduct(@Param('id', ParseUUIDPipe) id: string) {
+  updateProduct(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateProductDto: UpdateProductDto,
+  ) {
     this._logger.log('Updating a product by ID', ProductsController.name);
-    return { message: `Product updated successfully ${id}` };
+    return this._productClient
+      .send('updateProduct', { id, ...updateProductDto })
+      .pipe(
+        catchError((error: object) => {
+          throw new RpcException(error);
+        }),
+      );
   }
 
   @Delete(':id')
-  deleteProduct(@Param('id', ParseIntPipe) id: number) {
+  deleteProduct(@Param('id', ParseUUIDPipe) id: string) {
     this._logger.log('Deleting a product by ID', ProductsController.name);
-    return { message: `Product deleted successfully ${id}` };
+    return this._productClient.send('removeProduct', id).pipe(
+      catchError((error: object) => {
+        throw new RpcException(error);
+      }),
+    );
   }
 }
