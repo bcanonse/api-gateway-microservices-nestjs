@@ -7,6 +7,8 @@ interface EnvsVars {
   PORT: number;
   PORT_PRODUCTS_SERVICE: number;
   HOST_PRODUCTS_SERVICE: string;
+  PORT_ORDERS_SERVICE: number;
+  HOST_ORDERS_SERVICE: string;
 }
 
 const envsSchema = joi
@@ -14,6 +16,8 @@ const envsSchema = joi
     PORT: joi.number().required(),
     PORT_PRODUCTS_SERVICE: joi.number().required(),
     HOST_PRODUCTS_SERVICE: joi.string().required(),
+    PORT_ORDERS_SERVICE: joi.number().required(),
+    HOST_ORDERS_SERVICE: joi.string().required(),
   })
   .unknown(true);
 
@@ -29,4 +33,6 @@ export const envs = {
   port: envsVars.PORT,
   portProductsService: envsVars.PORT_PRODUCTS_SERVICE,
   hostProductsService: envsVars.HOST_PRODUCTS_SERVICE,
+  portOrdersService: envsVars.PORT_ORDERS_SERVICE,
+  hostOrdersService: envsVars.HOST_ORDERS_SERVICE,
 };
